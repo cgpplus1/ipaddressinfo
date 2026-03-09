@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>IP Information</title>
+
+<link
+rel="stylesheet"
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+/>
+
+<style>
+
+body{
+font-family:Arial;
+background:#0f172a;
+color:white;
+text-align:center;
+padding:40px;
+}
+
+h1{
+color:#38bdf8;
+}
+
+.container{
+max-width:900px;
+margin:auto;
+}
+
+.card{
+background:#1e293b;
+padding:20px;
+border-radius:10px;
+margin-top:20px;
+}
+
+.info{
+text-align:left;
+line-height:30px;
+}
+
+button{
+background:#38bdf8;
+border:none;
+padding:8px 15px;
+border-radius:5px;
+cursor:pointer;
+}
+
+#map{
+height:300px;
+margin-top:20px;
+border-radius:10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>IP Address Information</h1>
+
+<div class="card">
+
+<div class="info">
+
+<p><b>IP Address :</b> <span id="ip"></span>
+<button onclick="copyIP()">Copy</button>
+</p>
+
+<p><b>City :</b> <span id="city"></span></p>
+<p><b>Region :</b> <span id="region"></span></p>
+<p><b>Country :</b> <span id="country"></span></p>
+<p><b>ZIP :</b> <span id="postal"></span></p>
+<p><b>ISP :</b> <span id="org"></span></p>
+
+<p><b>Latitude :</b> <span id="lat"></span></p>
+<p><b>Longitude :</b> <span id="lon"></span></p>
+
+<p><b>Browser :</b> <span id="browser"></span></p>
+<p><b>Operating System :</b> <span id="os"></span></p>
+<p><b>Device :</b> <span id="device"></span></p>
+
+</div>
+
+<div id="map"></div>
+
+</div>
+
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+
+function detectDevice(){
+
+let ua=navigator.userAgent
+
+let os="Unknown"
+let browser="Unknown"
+let device="Desktop"
+
+if(ua.indexOf("Win")!=-1) os="Windows"
+if(ua.indexOf("Mac")!=-1) os="MacOS"
+if(ua.indexOf("Linux")!=-1) os="Linux"
+if(ua.indexOf("Android")!=-1) os="Android"
+if(ua.indexOf("like Mac")!=-1) os="iOS"
+
+if(ua.indexOf("Chrome")!=-1) browser="Chrome"
+if(ua.indexOf("Firefox")!=-1) browser="Firefox"
+if(ua.indexOf("Safari")!=-1) browser="Safari"
+if(ua.indexOf("Edge")!=-1) browser="Edge"
+
+if(/Mobi|Android/i.test(ua)) device="Mobile"
+
+document.getElementById("browser").innerText=browser
+document.getElementById("os").innerText=os
+document.getElementById("device").innerText=device
+
+}
+
+detectDevice()
+
+fetch("https://ipapi.co/json/")
+.then(res=>res.json())
+.then(data=>{
+
+document.getElementById("ip").innerText=data.ip
+document.getElementById("city").innerText=data.city
+document.getElementById("region").innerText=data.region
+document.getElementById("country").innerText=data.country_name
+document.getElementById("postal").innerText=data.postal
+document.getElementById("org").innerText=data.org
+document.getElementById("lat").innerText=data.latitude
+document.getElementById("lon").innerText=data.longitude
+
+let map=L.map('map').setView([data.latitude,data.longitude],10)
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+maxZoom:19
+}).addTo(map)
+
+L.marker([data.latitude,data.longitude]).addTo(map)
+.bindPopup("Lokasi IP Anda")
+.openPopup()
+
+})
+
+function copyIP(){
+
+let ip=document.getElementById("ip").innerText
+
+navigator.clipboard.writeText(ip)
+
+alert("IP copied : "+ip)
+
+}
+
+</script>
+
+</body>
+</html>
